@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Netflix Clone</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      background-color: #141414;
+      color: white;
+      overflow-x: hidden;
+    }
+
+    .netflix-app {
+      min-height: 100vh;
+    }
+
+    /* Navbar Styles */
+    .navbar {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 20px 4%;
+      z-index: 1000;
+      transition: background-color 0.3s ease;
+    }
+
+    .navbar.scrolled {
+      background-color: #141414;
+    }
+
+    .nav-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .logo {
+      color: #e50914;
+      font-size: 28px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .nav-links a {
+      color: #e5e5e5;
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: #b3b3b3;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-right svg {
+      cursor: pointer;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .profile img {
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+    }
+
+    .desktop-only {
+      display: block;
+    }
+
+    .mobile-menu {
+      display: none;
+      background-color: rgba(0, 0, 0, 0.9);
+      padding: 20px 4%;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .mobile-menu a {
+      color: #e5e5e5;
+      text-decoration: none;
+      font-size: 16px;
+      padding: 10px 0;
+      border-bottom: 1px solid #333;
+    }
+
+    /* Hero Section */
+    .hero {
+      height: 80vh;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding: 0 4%;
+      margin-bottom: 20px;
+    }
+
+    .hero-content {
+      max-width: 500px;
+      z-index: 2;
+      margin-top: 80px;
+    }
+
+    .hero-title {
+      font-size: 3rem;
+      font-weight: bold;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    .hero-description {
+      font-size: 1.1rem;
+      line-height: 1.5;
+      margin-bottom: 30px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 15px;
+    }
+
+    .btn {
+      padding: 12px 30px;
+      border: none;
+      border-radius: 4px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s;
+    }
+
+    .btn-play {
+      background-color: white;
+      color: black;
+    }
+
+    .btn-play:hover {
+      background-color: rgba(255, 255, 255, 0.75);
+    }
+
+    .btn-info {
+      background-color: rgba(109, 109, 110, 0.7);
+      color: white;
+    }
+
+    .btn-info:hover {
+      background-color: rgba(109, 109, 110, 0.4);
+    }
+
+    .hero-fade {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 120px;
+      background: linear-gradient(180deg, transparent, rgba(20, 20, 20, 0.5), #141414);
+    }
+
+    /* Content Section */
+    .content {
+      padding: 0 4%;
+      margin-top: -100px;
+      position: relative;
+      z-index: 3;
+    }
+
+    /* Movie Row */
+    .movie-row {
+      margin-bottom: 50px;
+    }
+
+    .row-title {
+      font-size: 1.4rem;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    .row-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .movies-container {
+      display: flex;
+      gap: 8px;
+      overflow-x: scroll;
+      scroll-behavior: smooth;
+      padding: 10px 0;
+      scrollbar-width: none;
+    }
+
+    .movies-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .scroll-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background-color: rgba(20, 20, 20, 0.7);
+      border: none;
+      color: white;
+      padding: 10px 5px;
+      cursor: pointer;
+      z-index: 10;
+      height: 100%;
+      transition: background-color 0.3s;
+      display: none;
+    }
+
+    .scroll-btn:hover {
+      background-color: rgba(20, 20, 20, 0.9);
+    }
+
+    .scroll-btn.left {
+      left: 0;
+    }
+
+    .scroll-btn.right {
+      right: 0;
+    }
+
+    /* Movie Card */
+    .movie-card {
+      min-width: 250px;
+      height: 140px;
+      border-radius: 4px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+      position: relative;
+    }
+
+    .movie-card.large {
+      min-width: 300px;
+      height: 170px;
+    }
+
+    .movie-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .movie-card:hover {
+      transform: scale(1.08);
+      z-index: 10;
+    }
+
+    .movie-info {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+      padding: 15px;
+      opacity: 0;
+      animation: fadeIn 0.3s forwards;
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+      }
+    }
+
+    .movie-controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .play-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background-color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .play-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      background-color: transparent;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      transition: border-color 0.2s;
+    }
+
+    .icon-btn:hover {
+      border-color: white;
+    }
+
+    .movie-details {
+      display: flex;
+      gap: 10px;
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .match {
+      color: #46d369;
+      font-weight: bold;
+    }
+
+    .year {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .movie-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .desktop-only {
+        display: none !important;
+      }
+
+      .mobile-menu-btn {
+        display: flex;
+      }
+
+      .mobile-menu {
+        display: flex;
+      }
+
+      .logo {
+        font-size: 22px;
+      }
+
+      .hero {
+        height: 60vh;
+      }
+
+      .hero-title {
+        font-size: 2rem;
+      }
+
+      .hero-description {
+        font-size: 0.9rem;
+      }
+
+      .hero-buttons {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .movie-card {
+        min-width: 150px;
+        height: 85px;
+      }
+
+      .movie-card.large {
+        min-width: 180px;
+        height: 100px;
+      }
+
+      .row-title {
+        font-size: 1.1rem;
+      }
+
+      .content {
+        margin-top: -50px;
+      }
+
+      .scroll-btn {
+        display: none !important;
+      }
+    }
+
+    @media (min-width: 769px) {
+      .scroll-btn {
+        display: block;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .navbar {
+        padding: 15px 3%;
+      }
+
+      .hero {
+        height: 50vh;
+        padding: 0 3%;
+      }
+
+      .content {
+        padding: 0 3%;
+      }
+
+      .hero-title {
+        font-size: 1.5rem;
+      }
+
+      .hero-description {
+        font-size: 0.8rem;
+      }
+
+      .btn {
+        padding: 10px 20px;
+        font-size: 0.9rem;
+      }
+
+      .movie-card {
+        min-width: 120px;
+        height: 68px;
+      }
+
+      .movie-card.large {
+        min-width: 140px;
+        height: 79px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // Movie data with images
+    const movieCategories = {
+      trending: [
+        { id: 1, title: 'Stranger Things', image: 'https://images.unsplash.com/photo-1594908900066-3f47337549d8?w=400&h=225&fit=crop', rating: '98% Match', year: 2023 },
+        { id: 2, title: 'The Crown', image: 'https://images.unsplash.com/photo-1574267432644-f65e6dd5a8d8?w=400&h=225&fit=crop', rating: '95% Match', year: 2023 },
+        { id: 3, title: 'Wednesday', image: 'https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?w=400&h=225&fit=crop', rating: '92% Match', year: 2023 },
+        { id: 4, title: 'The Witcher', image: 'https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=400&h=225&fit=crop', rating: '89% Match', year: 2023 },
+        { id: 5, title: 'Bridgerton', image: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?w=400&h=225&fit=crop', rating: '91% Match', year: 2023 },
+        { id: 6, title: 'Dark', image: 'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=400&h=225&fit=crop', rating: '94% Match', year: 2023 },
+      ],
+      popular: [
+        { id: 7, title: 'Money Heist', image: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=400&h=225&fit=crop', rating: '96% Match', year: 2023 },
+        { id: 8, title: 'Squid Game', image: 'https://images.unsplash.com/photo-1616530940355-351fabd9524b?w=400&h=225&fit=crop', rating: '97% Match', year: 2023 },
+        { id: 9, title: 'Ozark', image: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&h=225&fit=crop', rating: '93% Match', year: 2023 },
+        { id: 10, title: 'Black Mirror', image: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=400&h=225&fit=crop', rating: '90% Match', year: 2023 },
+        { id: 11, title: 'Peaky Blinders', image: 'https://images.unsplash.com/photo-1574268420082-d2d9bb74c6e3?w=400&h=225&fit=crop', rating: '95% Match', year: 2023 },
+        { id: 12, title: 'Narcos', image: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=400&h=225&fit=crop', rating: '92% Match', year: 2023 },
+      ],
+      action: [
+        { id: 13, title: 'Extraction', image: 'https://images.unsplash.com/photo-1506765515384-028b60a970df?w=400&h=225&fit=crop', rating: '88% Match', year: 2023 },
+        { id: 14, title: 'Red Notice', image: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=400&h=225&fit=crop', rating: '85% Match', year: 2023 },
+        { id: 15, title: 'The Gray Man', image: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=400&h=225&fit=crop', rating: '87% Match', year: 2023 },
+        { id: 16, title: 'Army of the Dead', image: 'https://images.unsplash.com/photo-1571847140471-1d7766e825ea?w=400&h=225&fit=crop', rating: '86% Match', year: 2023 },
+        { id: 17, title: 'Triple Frontier', image: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=400&h=225&fit=crop', rating: '84% Match', year: 2023 },
+        { id: 18, title: 'The Old Guard', image: 'https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?w=400&h=225&fit=crop', rating: '89% Match', year: 2023 },
+      ],
+      drama: [
+        { id: 19, title: 'The Queen\'s Gambit', image: 'https://images.unsplash.com/photo-1560169897-fc0cdbdfa4d5?w=400&h=225&fit=crop', rating: '99% Match', year: 2023 },
+        { id: 20, title: 'Lupin', image: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=400&h=225&fit=crop', rating: '93% Match', year: 2023 },
+        { id: 21, title: 'The Irishman', image: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?w=400&h=225&fit=crop', rating: '96% Match', year: 2023 },
+        { id: 22, title: 'Marriage Story', image: 'https://images.unsplash.com/photo-1515634928627-2a4e0dae3ddf?w=400&h=225&fit=crop', rating: '94% Match', year: 2023 },
+        { id: 23, title: 'The Trial', image: 'https://images.unsplash.com/photo-1574267432644-f65e6dd5a8d8?w=400&h=225&fit=crop', rating: '91% Match', year: 2023 },
+        { id: 24, title: 'Mank', image: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&h=225&fit=crop', rating: '90% Match', year: 2023 },
+      ]
+    };
+
+    // MovieCard Component
+    const MovieCard = ({ movie, isLarge = false }) => {
+      const [isHovered, setIsHovered] = useState(false);
+      
+      return (
+        <div 
+          className={`movie-card ${isLarge ? 'large' : ''}`}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+        >
+          <img src={movie.image} alt={movie.title} />
+          {isHovered && (
+            <div className="movie-info">
+              <div className="movie-controls">
+                <button className="play-btn">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="black">
+                    <path d="M8 5v14l11-7z"/>
+                  </svg>
+                </button>
+                <button className="icon-btn">+</button>
+                <button className="icon-btn">👍</button>
+              </div>
+              <div className="movie-details">
+                <span className="match">{movie.rating}</span>
+                <span className="year">{movie.year}</span>
+              </div>
+              <div className="movie-title">{movie.title}</div>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    // MovieRow Component
+    const MovieRow = ({ title, movies, isLarge = false }) => {
+      const rowRef = useRef(null);
+
+      const scroll = (direction) => {
+        if (rowRef.current) {
+          const scrollAmount = direction === 'left' ? -800 : 800;
+          rowRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+        }
+      };
+
+      return (
+        <div className="movie-row">
+          <h2 className="row-title">{title}</h2>
+          <div className="row-container">
+            <button className="scroll-btn left" onClick={() => scroll('left')}>
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
+                <path d="M15 18l-6-6 6-6"/>
+              </svg>
+            </button>
+            <div className="movies-container" ref={rowRef}>
+              {movies.map(movie => (
+                <MovieCard key={movie.id} movie={movie} isLarge={isLarge} />
+              ))}
+            </div>
+            <button className="scroll-btn right" onClick={() => scroll('right')}>
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
+                <path d="M9 18l6-6-6-6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      );
+    };
+
+    // Hero Component
+    const Hero = () => {
+      const heroMovie = {
+        title: 'Stranger Things',
+        description: 'When a young boy vanishes, a small town uncovers a mystery involving secret experiments, terrifying supernatural forces and one strange little girl.',
+        image: 'https://images.unsplash.com/photo-1594908900066-3f47337549d8?w=1200&h=675&fit=crop'
+      };
+
+      return (
+        <div className="hero" style={{ backgroundImage: `url(${heroMovie.image})` }}>
+          <div className="hero-content">
+            <h1 className="hero-title">{heroMovie.title}</h1>
+            <p className="hero-description">{heroMovie.description}</p>
+            <div className="hero-buttons">
+              <button className="btn btn-play">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="black">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+                Play
+              </button>
+              <button className="btn btn-info">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M12 16v-4M12 8h.01"/>
+                </svg>
+                More Info
+              </button>
+            </div>
+          </div>
+          <div className="hero-fade"></div>
+        </div>
+      );
+    };
+
+    // Navbar Component
+    const Navbar = () => {
+      const [isScrolled, setIsScrolled] = useState(false);
+      const [showMobileMenu, setShowMobileMenu] = useState(false);
+
+      useEffect(() => {
+        const handleScroll = () => {
+          setIsScrolled(window.scrollY > 0);
+        };
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+      }, []);
+
+      return (
+        <nav className={`navbar ${isScrolled ? 'scrolled' : ''}`}>
+          <div className="nav-content">
+            <div className="nav-left">
+              <div className="logo">NETFLIX</div>
+              <div className="nav-links desktop-only">
+                <a href="#home">Home</a>
+                <a href="#series">TV Shows</a>
+                <a href="#movies">Movies</a>
+                <a href="#new">New & Popular</a>
+                <a href="#list">My List</a>
+              </div>
+              <button className="mobile-menu-btn" onClick={() => setShowMobileMenu(!showMobileMenu)}>
+                Browse 
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
+                  <path d="M6 9l6 6 6-6"/>
+                </svg>
+              </button>
+            </div>
+            <div className="nav-right">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="M21 21l-4.35-4.35"/>
+              </svg>
+              <span className="desktop-only">Kids</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
+                <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/>
+              </svg>
+              <div className="profile">
+                <img src="https://i.pravatar.cc/150?img=33" alt="Profile" />
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
+                  <path d="M6 9l6 6 6-6"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          {showMobileMenu && (
+            <div className="mobile-menu">
+              <a href="#home">Home</a>
+              <a href="#series">TV Shows</a>
+              <a href="#movies">Movies</a>
+              <a href="#new">New & Popular</a>
+              <a href="#list">My List</a>
+            </div>
+          )}
+        </nav>
+      );
+    };
+
+    // Main App Component
+    const NetflixClone = () => {
+      return (
+        <div className="netflix-app">
+          <Navbar />
+          <Hero />
+          <div className="content">
+            <MovieRow title="Trending Now" movies={movieCategories.trending} isLarge={true} />
+            <MovieRow title="Popular on Netflix" movies={movieCategories.popular} />
+            <MovieRow title="Action & Adventure" movies={movieCategories.action} />
+            <MovieRow title="Drama" movies={movieCategories.drama} />
+          </div>
+        </div>
+      );
+    };
+
+    // Render the app
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<NetflixClone />);
+  </script>
+</body>
+</html>
